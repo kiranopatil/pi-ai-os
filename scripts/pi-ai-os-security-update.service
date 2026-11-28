@@ -1,0 +1,14 @@
+[Unit]
+Description=PI-AI-OS weekly package updates
+Documentation=file:///home/admin/pi-ai-os/docs/security-updates.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/pi-ai-os-security-update
+User=root
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+TimeoutStartSec=45min

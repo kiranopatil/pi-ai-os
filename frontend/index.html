@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Live PI-AI-OS system health dashboard for CPU, memory, disk, and temperature."
+    />
+    <title>PI-AI-OS · System Dashboard</title>
+    <link rel="stylesheet" href="/dashboard-assets/styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-a" aria-hidden="true"></div>
+    <div class="ambient ambient-b" aria-hidden="true"></div>
+
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">π</div>
+          <div>
+            <p class="eyebrow">PI-AI-OS</p>
+            <h1>System Command Center</h1>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="live-pill" id="connection-pill" role="status" aria-live="polite">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="connection-label">Connecting</span>
+          </div>
+          <button
+            class="icon-button"
+            id="refresh-button"
+            type="button"
+            title="Refresh now"
+            aria-label="Refresh system metrics now"
+          >
+            ↻
+          </button>
+        </div>
+      </header>
+
+      <section class="hero" aria-labelledby="overall-status">
+        <div class="hero-copy">
+          <p class="eyebrow">Overall status</p>
+          <div class="status-line">
+            <span class="status-orb" id="status-orb" data-state="loading" aria-hidden="true"></span>
+            <h2 id="overall-status" data-state="loading">Checking system…</h2>
+          </div>
+          <p class="insight" id="insight" aria-live="polite">
+            Reading live metrics from the PI-AI-OS backend.
+          </p>
+        </div>
+
+        <dl class="hero-meta">
+          <div>
+            <dt>Host</dt>
+            <dd id="hostname">—</dd>
+          </div>
+          <div>
+            <dt>Uptime</dt>
+            <dd id="uptime">—</dd>
+          </div>
+          <div>
+            <dt>Last update</dt>
+            <dd id="last-updated">—</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="schedule-banner" id="schedule-banner" aria-label="Scheduled maintenance">
+        <div class="schedule-symbol" aria-hidden="true">◷</div>
+        <div class="schedule-copy">
+          <p class="eyebrow">Scheduled maintenance</p>
+          <p class="schedule-title">Patch checks run daily. Package updates run weekly.</p>
+          <p class="schedule-subtitle">
+            This schedule is visible to everyone viewing the dashboard.
+          </p>
+        </div>
+        <dl class="schedule-facts">
+          <div>
+            <dt>Next patch scan</dt>
+            <dd id="schedule-next-scan">—</dd>
+          </div>
+          <div>
+            <dt>Weekly update</dt>
+            <dd id="schedule-weekly-window">Sunday 03:00</dd>
+          </div>
+          <div>
+            <dt>Timezone</dt>
+            <dd id="schedule-timezone">System local time</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="metric-grid" aria-label="Live system metrics">
+        <article class="metric-card" id="cpu-card" data-state="loading">
+          <div class="metric-heading">
+            <div>
+              <p class="metric-label">CPU load</p>
+              <p class="metric-value"><span id="cpu-value">—</span><span class="unit">%</span></p>
+            </div>
+            <span class="state-badge" id="cpu-state">Loading</span>
+          </div>
+          <div class="meter" aria-hidden="true">
+            <span class="meter-fill" id="cpu-bar"></span>
+          </div>
+          <p class="metric-detail" id="cpu-detail">Waiting for the first sample…</p>
+        </article>
+
+        <article class="metric-card" id="ram-card" data-state="loading">
+          <div class="metric-heading">
+            <div>
+              <p class="metric-label">Memory</p>
+              <p class="metric-value"><span id="ram-value">—</span><span class="unit">%</span></p>
+            </div>
+            <span class="state-badge" id="ram-state">Loading</span>
+          </div>
+          <div class="meter" aria-hidden="true">
+            <span class="meter-fill" id="ram-bar"></span>
+          </div>
+          <p class="metric-detail" id="ram-detail">Waiting for the first sample…</p>
+        </article>
+
+        <article class="metric-card" id="disk-card" data-state="loading">
+          <div class="metric-heading">
+            <div>
+              <p class="metric-label">Disk usage</p>
+              <p class="metric-value"><span id="disk-value">—</span><span class="unit">%</span></p>
+            </div>
+            <span class="state-badge" id="disk-state">Loading</span>
+          </div>
+          <div class="meter" aria-hidden="true">
+            <span class="meter-fill" id="disk-bar"></span>
+          </div>
+          <p class="metric-detail" id="disk-detail">Waiting for the first sample…</p>
+        </article>
+
+        <article class="metric-card" id="temperature-card" data-state="loading">
+          <div class="metric-heading">
+            <div>
+              <p class="metric-label">CPU temperature</p>
+              <p class="metric-value"><span id="temperature-value">—</span><span class="unit" id="temperature-unit">°C</span></p>
+            </div>
+            <span class="state-badge" id="temperature-state">Loading</span>
+          </div>
+          <div class="meter" aria-hidden="true">
+            <span class="meter-fill" id="temperature-bar"></span>
+          </div>
+          <p class="metric-detail" id="temperature-detail">Waiting for the first sample…</p>
+        </article>
+      </section>
+
+      <section class="lower-grid">
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Threshold monitor</p>
+              <h3>Health checks</h3>
+            </div>
+            <span class="panel-note">Warning &gt; 85% · Temp &gt; 75°C</span>
+          </div>
+          <ul class="check-list" id="check-list">
+            <li data-check="cpu"><span>CPU</span><strong data-state="loading">Loading</strong></li>
+            <li data-check="ram"><span>Memory</span><strong data-state="loading">Loading</strong></li>
+            <li data-check="disk"><span>Disk</span><strong data-state="loading">Loading</strong></li>
+            <li data-check="cpu_temperature">
+              <span>CPU temperature</span><strong data-state="loading">Loading</strong>
+            </li>
+          </ul>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Inventory</p>
+              <h3>System details</h3>
+            </div>
+          </div>
+          <dl class="detail-list">
+            <div><dt>CPU cores</dt><dd id="cpu-cores">—</dd></div>
+            <div><dt>Total memory</dt><dd id="total-ram">—</dd></div>
+            <div><dt>Available memory</dt><dd id="available-ram">—</dd></div>
+            <div><dt>Total disk</dt><dd id="total-disk">—</dd></div>
+            <div><dt>Free disk</dt><dd id="free-disk">—</dd></div>
+          </dl>
+        </article>
+
+        <article class="panel endpoint-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Backend</p>
+              <h3>API endpoints</h3>
+            </div>
+          </div>
+          <ul class="endpoint-list">
+            <li><a href="/api/health">/api/health</a><span>Liveness</span></li>
+            <li><a href="/api/system">/api/system</a><span>Metrics</span></li>
+            <li><a href="/api/system/health">/api/system/health</a><span>Health</span></li>
+            <li><a href="/api/system/security">/api/system/security</a><span>Patches</span></li>
+            <li><a href="/docs">/docs</a><span>OpenAPI</span></li>
+          </ul>
+        </article>
+      </section>
+
+      <section
+        class="panel security-panel"
+        id="security-card"
+        data-state="loading"
+        aria-labelledby="security-heading"
+      >
+        <div class="panel-heading security-heading">
+          <div>
+            <p class="eyebrow">Security posture</p>
+            <h3 id="security-heading">Available patches</h3>
+          </div>
+          <span class="state-badge" id="security-status">Loading</span>
+        </div>
+
+        <div class="security-layout">
+          <div class="security-stats">
+            <div class="security-stat security-stat-primary">
+              <span class="security-number" id="security-count">—</span>
+              <span class="security-label">security patches</span>
+            </div>
+            <div class="security-stat">
+              <span class="security-number" id="security-total">—</span>
+              <span class="security-label">total upgrades</span>
+            </div>
+          </div>
+
+          <dl class="security-meta">
+            <div><dt>Last scan</dt><dd id="security-last-checked">—</dd></div>
+            <div><dt>Next scan</dt><dd id="security-next-check">—</dd></div>
+            <div><dt>Weekly window</dt><dd id="security-schedule">Sunday 03:00</dd></div>
+            <div><dt>Repo metadata</dt><dd id="security-apt-lists">—</dd></div>
+          </dl>
+        </div>
+
+        <p class="security-insight" id="security-insight" aria-live="polite">
+          Reading APT patch status…
+        </p>
+        <ul class="package-list" id="security-packages"></ul>
+        <p class="security-error" id="security-error" hidden></p>
+      </section>
+
+      <footer class="footer">
+        <span>PI-AI-OS · live telemetry</span>
+        <span>Metrics every 5s · patch scan daily · updates weekly</span>
+      </footer>
+    </main>
+
+    <script src="/dashboard-assets/dashboard.js" defer></script>
+  </body>
+</html>
